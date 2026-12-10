@@ -16,7 +16,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from collections import OrderedDict
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 UA = "TianShu/5.4"
@@ -131,6 +132,13 @@ def _fetch(url, timeout=25, limit=8_000_000, cancel=None):
     for attempt in range(2):
         try:
             with urllib.request.urlopen(_request(url, timeout), timeout=timeout) as r:
+                expected = 0
+                try:
+                    expected = int(r.headers.get("Content-Length") or 0)
+                except ValueError:
+                    expected = 0
+                if expected > limit:
+                    raise StoreError("文件超过下载上限：%s" % url)
                 chunks = []
                 got = 0
                 deadline = time.time() + timeout * 3
@@ -140,15 +148,16 @@ def _fetch(url, timeout=25, limit=8_000_000, cancel=None):
                     try:
                         buf = r.read(min(65536, limit - got))
                     except http.client.IncompleteRead as e:
-                        chunks.append(e.partial or b"")
-                        got += len(e.partial or b"")
-                        break
+                        raise StoreError("下载不完整：%s" % e)
                     if not buf:
                         break
                     chunks.append(buf)
                     got += len(buf)
                     if time.time() > deadline:
-                        break
+                        raise StoreError("下载超时：%s" % url)
+                if expected and got != expected:
+                    raise StoreError("下载长度不符：%s（应为 %d，实际 %d）"
+                                     % (url, expected, got))
                 return b"".join(chunks)
         except InstallCancelled:
             raise
@@ -308,9 +317,41 @@ def _hit(item, query):
     return bool(parts) and all(p in hay for p in parts)
 
 
+_SEARCH_LOCKS = OrderedDict()
+_SEARCH_LOCKS_GUARD = threading.Lock()
+_SEARCH_LOCKS_MAX = 200
+
+
+def _search_lock(key):
+    """同一查询只让一个线程打 GitHub；最多保留 200 个 key。"""
+    with _SEARCH_LOCKS_GUARD:
+        lock = _SEARCH_LOCKS.pop(key, None)
+        if lock is None:
+            lock = threading.Lock()
+        _SEARCH_LOCKS[key] = lock
+        while len(_SEARCH_LOCKS) > _SEARCH_LOCKS_MAX:
+            victim = None
+            for old_key, old_lock in _SEARCH_LOCKS.items():
+                if old_key != key and not old_lock.locked():
+                    victim = old_key
+                    break
+            if victim is None:
+                break
+            _SEARCH_LOCKS.pop(victim, None)
+        return lock
+
+
 def search_skills(query, limit=24):
     query = (query or "").strip()
     key = "skill_search2:" + (query or "@topic")
+    cached = _cache_get(key)
+    if cached:
+        return cached
+    with _search_lock(key):
+        return _search_skills_locked(query, key, limit)
+
+
+def _search_skills_locked(query, key, limit):
     cached = _cache_get(key)
     if cached:
         return cached
@@ -557,6 +598,21 @@ def _is_reparse(path):
     return False
 
 
+STAGE_PREFIX = ".tianshu-stage-"
+
+
+def cleanup_stale_stages(root, max_age=3600):
+    """只清理本应用创建的隐藏 stage，避免误删用户目录。"""
+    root = Path(root)
+    now = time.time()
+    for p in root.glob(STAGE_PREFIX + "*"):
+        try:
+            if p.is_dir() and now - p.stat().st_mtime > max_age:
+                shutil.rmtree(p, ignore_errors=True)
+        except OSError:
+            pass
+
+
 def _ensure_writable_dir(path, label):
     p = Path(path)
     try:
@@ -750,6 +806,8 @@ def install_skill(repo, path, target_id="doubao", control=None, cache_dir=None):
         return None, last
 
     def grab(item):
+        if control is not None:
+            _control_check(control)
         rel = item["_rel"]
         cache_file = cache.joinpath(*_safe_rel_parts(rel))
         if cache_file.is_file():
@@ -787,10 +845,19 @@ def install_skill(repo, path, target_id="doubao", control=None, cache_dir=None):
         raise StoreError("下 %s 失败：%s" % (item["path"], err or "网络不通"))
 
     fetched = []
+    pool = ThreadPoolExecutor(max_workers=6)
+    futures = [pool.submit(grab, item) for item in blobs]
+    pending = set(futures)
+    aborted = False
     try:
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            futures = [pool.submit(grab, item) for item in blobs]
-            for fut in futures:
+        while pending:
+            if control is not None:
+                _control_check(control)
+            done, pending = wait(pending, timeout=0.2,
+                                  return_when=FIRST_COMPLETED)
+            if control is not None:
+                _control_check(control)
+            for fut in done:
                 item, data = fut.result()
                 if data is True:
                     pass
@@ -807,12 +874,15 @@ def install_skill(repo, path, target_id="doubao", control=None, cache_dir=None):
                     files_done=len([x for x in fetched if x[0].get("path")]),
                     bytes_done=sum(int(x[0].get("size") or 0) for x in fetched),
                 )
-    except InstallCancelled:
-        raise
-    except StoreError:
-        raise
     except Exception as e:
+        aborted = True
+        for fut in futures:
+            fut.cancel()
+        if isinstance(e, (InstallCancelled, StoreError)):
+            raise
         raise StoreError("下载失败：%s" % e)
+    finally:
+        pool.shutdown(wait=not aborted, cancel_futures=aborted)
 
     _control_check(control)
     _control_stage(control, "verifying")
@@ -833,7 +903,7 @@ def install_skill(repo, path, target_id="doubao", control=None, cache_dir=None):
         raise StoreError("这个技能目录是空的")
 
     _control_stage(control, "writing")
-    stage = Path(tempfile.mkdtemp(prefix=".tianshu-stage-", dir=str(dest_root)))
+    stage = Path(tempfile.mkdtemp(prefix=STAGE_PREFIX, dir=str(dest_root)))
     manifest = []
     try:
         for item, cache_file, digest in sorted(verified, key=lambda x: x[0]["_rel"]):
