@@ -32,16 +32,16 @@ CSS_BASE = r"""
 
   /* ---------- 左侧栏 ---------- */
   .rail{width:238px;flex:none;background:var(--rail);border-right:1px solid var(--line);
-    display:flex;flex-direction:column;padding:22px 14px 16px;position:sticky;top:0;height:100vh}
+    display:flex;flex-direction:column;padding:20px 16px 16px;position:sticky;top:0;height:100vh}
   .brand{display:flex;align-items:center;gap:10px;padding:0 8px 22px}
-  .mark{width:26px;height:26px;flex:none;border-radius:7px;background:var(--ink);color:var(--bg);
+  .mark{width:26px;height:26px;flex:none;border-radius:6px;background:var(--ink);color:var(--bg);
     display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;letter-spacing:.04em}
   .brand .tx{min-width:0}
   .brand .n{font-size:14px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
   .brand .s{font-size:9.5px;color:var(--faint);letter-spacing:.16em;text-transform:uppercase;line-height:1.4}
   .nav{display:flex;flex-direction:column;gap:2px}
   .nav button{appearance:none;background:none;border:none;font-family:inherit;text-align:left;
-    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;cursor:pointer;
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;cursor:pointer;
     color:var(--sub);font-size:13px;letter-spacing:.01em;transition:background .14s,color .14s;position:relative}
   .nav button svg{width:15px;height:15px;flex:none;opacity:.8}
   .nav button .kbd{margin-left:auto;font-size:10px;color:var(--faint);opacity:0;transition:opacity .12s}
@@ -55,26 +55,26 @@ CSS_BASE = r"""
 
   /* ---------- 主区 ---------- */
   .main{flex:1;min-width:0;display:flex;flex-direction:column}
-  .bar{display:flex;align-items:flex-end;gap:14px;padding:34px 46px 0;flex-wrap:wrap}
+  .bar{display:flex;align-items:flex-end;gap:14px;padding:32px 48px 0;flex-wrap:wrap}
   .bar .tt{min-width:0}
   .bar h1{margin:0;font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.35}
   .bar p{margin:3px 0 0;font-size:12.5px;color:var(--sub)}
   .bar .right{margin-left:auto;display:flex;gap:8px;align-items:center}
   .ghost{appearance:none;background:transparent;border:1px solid var(--line);color:var(--sub);
-    border-radius:7px;padding:6px 11px;font-size:12px;font-family:inherit;cursor:pointer;
+    border-radius:6px;padding:6px 11px;font-size:12px;font-family:inherit;cursor:pointer;
     transition:border-color .14s,color .14s,background .14s;display:flex;align-items:center;gap:6px}
   .ghost:hover{border-color:var(--line2);color:var(--ink);background:var(--surface)}
   .ghost svg{width:13px;height:13px}
   .ghost:disabled{opacity:.5;cursor:default}
-  .ghost:focus-visible{outline:2px solid var(--accent-soft);outline-offset:2px}
+  .ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-  .stage{padding:26px 46px 64px;flex:1}
+  .stage{padding:24px 48px 64px;flex:1}
   .panel{display:none;animation:fade .22s ease}
   .panel.on{display:block}
   @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
   /* ---------- 输入 ---------- */
-  .composer{background:var(--surface);border:1px solid var(--line2);border-radius:12px;
+  .composer{background:var(--surface);border:1px solid var(--line2);border-radius:8px;
     padding:16px 18px 12px;box-shadow:var(--shadow);transition:border-color .16s,box-shadow .16s}
   .composer:focus-within{border-color:var(--ink2);box-shadow:0 0 0 3px var(--accent-soft)}
   textarea{width:100%;min-height:56px;resize:none;border:none;outline:none;background:transparent;
@@ -121,7 +121,7 @@ CSS_BASE = r"""
   .copyall:hover{color:var(--ink);border-bottom-color:var(--line2)}
   .copyall.done{color:var(--ok);border-bottom-color:var(--ok)}
 
-  .sheet{border:1px solid var(--line);border-radius:12px;background:var(--sheet);overflow:hidden}
+  .sheet{border:1px solid var(--line);border-radius:8px;background:var(--sheet);overflow:hidden}
   .row{display:grid;grid-template-columns:26px 1fr 72px;gap:14px;padding:16px 18px;
     border-top:1px solid var(--line);transition:background .14s;align-items:start}
   .row:first-child{border-top:none}
@@ -197,7 +197,7 @@ CSS_BASE = r"""
   /* ---------- 插件 ---------- */
   .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:14px}
   @media (max-width:1080px){.pgrid{grid-template-columns:1fr}}
-  .plug{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  .plug{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;
     display:flex;flex-direction:column;gap:3px;min-width:0;transition:border-color .15s,box-shadow .15s}
   .plug:hover{border-color:var(--line2);box-shadow:var(--shadow)}
   .plug .ph{display:flex;align-items:center;gap:8px;min-width:0}

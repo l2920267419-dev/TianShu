@@ -9,7 +9,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .seg button.on{background:var(--ink);color:var(--bg)}
   .store-note{font-size:11.5px;color:var(--faint);margin-bottom:16px;line-height:1.7}
   .store-note .warn{color:var(--warn)}
-  .slist{border:1px solid var(--line);border-radius:12px;background:var(--sheet);overflow:hidden}
+  .slist{border:1px solid var(--line);border-radius:8px;background:var(--sheet);overflow:hidden}
   .srow{display:grid;grid-template-columns:1fr auto;gap:16px;padding:13px 16px;
     border-top:1px solid var(--line);align-items:center;transition:background .14s}
   .srow:first-child{border-top:none}
@@ -24,7 +24,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .relbar .btn{margin-left:auto;height:28px;padding:0 12px;font-size:12px}
   .localbar{display:none;align-items:center;gap:8px;margin:10px 0 12px;font-size:11px;color:var(--faint)}
   .localbar.on{display:flex}
-  .jobbar{display:none;margin:0 0 14px;border:1px solid var(--line);border-radius:10px;background:var(--sheet);overflow:hidden}
+  .jobbar{display:none;margin:0 0 14px;border:1px solid var(--line);border-radius:8px;background:var(--sheet);overflow:hidden}
   .jobbar.on{display:block}
   .jobrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid var(--line);
     font-size:11.5px;color:var(--sub);flex-wrap:wrap}
@@ -39,7 +39,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .jobdot.err{background:var(--warn)}
   .jobdot.ok{background:var(--ok)}
   .btn{appearance:none;border:1px solid var(--line);background:var(--surface);color:var(--ink2);
-    border-radius:7px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer;
+    border-radius:6px;padding:5px 12px;font-size:12px;font-family:inherit;cursor:pointer;
     transition:.14s;white-space:nowrap}
   .btn:hover{border-color:var(--line2);background:var(--hover)}
   .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -50,7 +50,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
   @media (max-width:1080px){.grid2{grid-template-columns:1fr}.grid3{grid-template-columns:1fr 1fr}}
   @media (max-width:760px){.grid3{grid-template-columns:1fr}}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px;
     display:flex;flex-direction:column;gap:3px;transition:.15s;cursor:pointer}
   .card:hover{border-color:var(--line2);box-shadow:var(--shadow)}
   .card .t{font-size:13px;font-weight:600;letter-spacing:-.005em}
@@ -71,13 +71,13 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .drawer-head p{margin:4px 0 0;font-size:11.5px;color:var(--sub);line-height:1.6}
   .drawer-body{padding:14px 24px 44px;overflow:auto;flex:1}
   .dfilter{padding:10px 24px;border-bottom:1px solid var(--line);flex:none}
-  .dfilter input{width:100%;height:32px;border:1px solid var(--line);border-radius:7px;
+  .dfilter input{width:100%;height:32px;border:1px solid var(--line);border-radius:6px;
     background:var(--surface);color:var(--ink);font-family:inherit;font-size:12.5px;padding:0 10px;outline:none}
   .dfilter input:focus{border-color:var(--line2)}
   .dbar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
   .dbar .lb{font-size:11px;color:var(--faint)}
   .tsel{
-    height:31px;padding:0 10px;border-radius:7px;border:1px solid var(--line);
+    height:31px;padding:0 10px;border-radius:6px;border:1px solid var(--line);
     background:var(--surface2);color:var(--ink2);font-size:11px;outline:none;cursor:pointer;
   }
   .tsel:focus{border-color:rgba(201,164,106,.45);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -112,7 +112,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   }
   .card{position:relative}
   .card .del{position:absolute;top:6px;right:6px;width:20px;height:20px;line-height:18px;text-align:center;
-    border:none;background:transparent;color:var(--faint);border-radius:5px;cursor:pointer;font-size:13px;
+    border:none;background:transparent;color:var(--faint);border-radius:4px;cursor:pointer;font-size:13px;
     opacity:0;transition:.14s}
   .card:hover .del{opacity:1}
   .card .del:hover{background:var(--hover);color:var(--ink)}
@@ -121,12 +121,12 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .modal.on{display:grid;place-items:center}
   .modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.42)}
   .modal-box{position:relative;width:430px;background:var(--surface);border:1px solid var(--line);
-    border-radius:12px;padding:22px;box-shadow:var(--shadow)}
+    border-radius:8px;padding:22px;box-shadow:var(--shadow)}
   .modal-box h3{margin:0 0 4px;font-size:15px;font-weight:600}
   .modal-box>p{margin:0 0 16px;font-size:12px;color:var(--sub);line-height:1.6}
   .fld{display:block;margin-bottom:12px}
   .fld span{display:block;font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase;margin-bottom:5px}
-  .fld input{width:100%;height:34px;border:1px solid var(--line2);border-radius:7px;background:var(--surface2);
+  .fld input{width:100%;height:34px;border:1px solid var(--line2);border-radius:6px;background:var(--surface2);
     color:var(--ink);font-family:inherit;font-size:13px;padding:0 10px;outline:none}
   .fld input:focus{border-color:var(--ink2);box-shadow:0 0 0 3px var(--accent-soft)}
   .modal-act{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
@@ -141,11 +141,13 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     --font-display:"Noto Sans SC","Segoe UI Variable Display","Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;
     --font-brand:"Noto Serif SC","Noto Sans SC","Songti SC",Georgia,serif;
     --font-mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
-    --r-sm:8px; --r-md:12px; --r-lg:18px;
+    --r-sm:6px; --r-md:8px; --r-lg:8px;
+    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-8:48px; --sp-9:64px;
+    --fs-body:14px; --fs-display:30px;
   }
   :root[data-theme="dark"]{
     --bg:#08090c; --rail:#0d0f13; --surface:#12151b; --surface2:#171b22; --sheet:#11141a; --well:#0b0d11;
-    --ink:#f2efe7; --ink2:#d9d4c8; --sub:#a09b8f; --faint:#706c63;
+    --ink:#f2efe7; --ink2:#d9d4c8; --sub:#a09b8f; --faint:#827d71;
     --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.15); --hover:#1a1e25;
     --accent:#c9a46a; --accent-soft:rgba(201,164,106,.13); --on-accent:#1a140c;
     --ok:#8fc2a2; --warn:#d8a66a;
@@ -162,7 +164,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     --bg:#edf1f8; --rail:rgba(255,255,255,.45);
     --surface:rgba(255,255,255,.56); --surface2:rgba(255,255,255,.42);
     --sheet:rgba(255,255,255,.52); --well:rgba(255,255,255,.34);
-    --ink:#182133; --ink2:#34445c; --sub:#4d5b70; --faint:#6f7b8e;
+    --ink:#182133; --ink2:#34445c; --sub:#4d5b70; --faint:#606c7e;
     --line:rgba(255,255,255,.74); --line2:rgba(255,255,255,.94); --hover:rgba(255,255,255,.48);
     --accent:#9b5e2d; --accent-soft:rgba(155,94,45,.12); --on-accent:#fffaf2;
     --ok:#2f7659; --warn:#9b5e2d;
@@ -180,10 +182,10 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   ::-webkit-scrollbar{width:10px;height:10px}
   ::-webkit-scrollbar-track{background:transparent}
   ::-webkit-scrollbar-thumb{
-    background:var(--scroll);border:3px solid transparent;background-clip:content-box;border-radius:10px;
+    background:var(--scroll);border:3px solid transparent;background-clip:content-box;border-radius:8px;
   }
   ::-webkit-scrollbar-thumb:hover{background:var(--line2);background-clip:content-box}
-  body{font-family:var(--font-ui);background:var(--bg);color:var(--ink);
+  body{font-family:var(--font-ui);background:var(--bg);color:var(--ink);font-size:var(--fs-body);line-height:1.6;
     font-optical-sizing:auto;text-rendering:optimizeLegibility;
     font-feature-settings:"kern" 1,"liga" 1,"calt" 1;
     -webkit-font-smoothing:antialiased;letter-spacing:.005em}
@@ -210,12 +212,14 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);
   }
   ::selection{background:var(--accent-soft);color:var(--ink)}
-  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  :where(button,a,input,textarea,select,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  button:disabled,[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+  .go:active:not(:disabled),.btn:active:not(:disabled),.ghost:active:not(:disabled),.nav button:active:not(:disabled),.seg button:active:not(:disabled){transform:translateY(1px)}
   textarea:focus-visible,input:focus-visible,select:focus-visible{outline:none}
   button,input,textarea,select{font-family:inherit}
   button{cursor:pointer}
   .rail{
-    width:248px;padding:26px 16px 18px;position:sticky;z-index:2;
+    width:248px;padding:var(--sp-5) var(--sp-4) var(--sp-4);position:sticky;z-index:2;
     background:linear-gradient(180deg,var(--rail-top),var(--rail-bottom) 72%);
     border-right:1px solid var(--line);
     box-shadow:inset -1px 0 0 var(--rail-line),18px 0 50px rgba(0,0,0,.1);
@@ -226,7 +230,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   }
   .brand{padding:0 10px 26px;gap:12px;position:relative}
   .mark{
-    width:32px;height:32px;border:1px solid rgba(201,164,106,.45);border-radius:9px;
+    width:32px;height:32px;border:1px solid rgba(201,164,106,.45);border-radius:8px;
     background:linear-gradient(145deg,rgba(201,164,106,.2),rgba(201,164,106,.03));
     color:var(--accent);font-family:var(--font-brand);font-size:17px;font-weight:700;
     letter-spacing:0;box-shadow:0 6px 18px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.14);
@@ -239,7 +243,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     font-size:7.5px;letter-spacing:.2em;color:var(--faint);opacity:.55;
   }
   .nav button{
-    height:38px;padding:0 12px;border-radius:9px;gap:11px;font-size:12.5px;color:var(--sub);
+    height:38px;padding:0 12px;border-radius:8px;gap:11px;font-size:12.5px;color:var(--sub);
     transition:background .16s,color .16s,border-color .16s,transform .16s;
   }
   .nav button svg{width:16px;height:16px;opacity:.62;transition:opacity .16s,color .16s}
@@ -257,7 +261,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     background:var(--accent);box-shadow:0 0 10px rgba(201,164,106,.65);transform:rotate(45deg);
   }
   .rail-foot{
-    margin-top:auto;padding:12px 13px 11px;border:1px solid var(--line);border-radius:11px;
+    margin-top:auto;padding:12px 13px 11px;border:1px solid var(--line);border-radius:8px;
     background:var(--surface);box-shadow:0 1px 0 rgba(255,255,255,.035) inset;
     font-size:10.5px;color:var(--faint);letter-spacing:.02em;
   }
@@ -268,7 +272,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .rail-foot b{color:var(--ink2);font-weight:600}
   .rail-foot .tm{display:block;margin-top:3px;font-family:var(--font-mono);font-size:9px;opacity:.7}
 
-  .bar{padding:38px 52px 24px;align-items:flex-end;border-bottom:1px solid var(--line)}
+  .bar{padding:var(--sp-6) var(--sp-8) var(--sp-5);align-items:flex-end;border-bottom:1px solid var(--line)}
   .bar .tt{position:relative}
   .bar .tt::before{
     content:"TIANSHU / LOCAL SKILL INDEX";display:block;margin-bottom:9px;
@@ -276,19 +280,19 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     color:var(--accent);opacity:.68;white-space:nowrap;
   }
   .bar h1{
-    font-family:var(--font-brand);font-size:30px;font-weight:700;
+    font-family:var(--font-brand);font-size:var(--fs-display);font-weight:700;
     letter-spacing:-.025em;line-height:1.16;color:var(--ink);
   }
   .bar p{margin-top:7px;font-size:12px;color:var(--sub);letter-spacing:.005em}
   .bar .right{gap:8px}
   .ghost{
-    height:34px;padding:0 12px;border-radius:9px;border-color:var(--line);
+    height:34px;padding:0 12px;border-radius:8px;border-color:var(--line);
     background:rgba(255,255,255,.025);color:var(--sub);font-size:11.5px;letter-spacing:.02em;
     transition:background .16s,border-color .16s,color .16s,transform .16s;
   }
   .ghost:hover{background:var(--surface);border-color:rgba(201,164,106,.42);color:var(--ink);transform:translateY(-1px)}
   .ghost svg{width:13px;height:13px;color:var(--accent);opacity:.8}
-  .stage{padding:32px 52px 72px}
+  .stage{padding:var(--sp-5) var(--sp-8) var(--sp-9)}
 
   .composer{
     position:relative;overflow:hidden;border:1px solid var(--line2);border-radius:var(--r-lg);
@@ -312,7 +316,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .composer-bar .hint{font-size:10.5px;color:var(--faint);letter-spacing:.02em}
   .kbd{background:var(--well);border-color:var(--line);color:var(--sub);font-size:9.5px}
   .go{
-    height:38px;padding:0 24px;border-radius:10px;
+    height:38px;padding:0 24px;border-radius:8px;
     background:linear-gradient(180deg,#e4cda0,var(--accent));color:var(--on-accent);
     box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 7px 18px rgba(201,164,106,.16);
     font-size:12px;font-weight:700;letter-spacing:.06em;
@@ -342,7 +346,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .sect-h em{font-size:11px;color:var(--faint)}
   .sect-h .rule{align-self:center;background:linear-gradient(90deg,var(--line2),transparent);opacity:.75}
   .copyall{font-size:11px;color:var(--sub)}
-  .sheet{border-radius:16px;background:var(--sheet);border-color:var(--line);box-shadow:var(--shadow)}
+  .sheet{border-radius:8px;background:var(--sheet);border-color:var(--line);box-shadow:var(--shadow)}
   .row{grid-template-columns:34px 1fr 76px;gap:16px;padding:20px 22px;position:relative}
   .row:first-child{background:linear-gradient(90deg,var(--accent-soft),transparent 44%)}
   .row:first-child::before{
@@ -366,7 +370,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     padding:9px 11px;background:var(--well);font-size:10.8px;color:var(--ink2);
   }
   .act .plabel{font-size:8px;margin-bottom:5px}
-  .act button{height:28px;border-radius:7px;background:var(--surface);padding:0 10px;font-size:10.5px}
+  .act button{height:28px;border-radius:6px;background:var(--surface);padding:0 10px;font-size:10.5px}
   .conf{padding-top:3px}
   .conf .cv{
     border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:var(--well);
@@ -379,7 +383,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
 
   .switches{
     display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;padding:6px;
-    width:fit-content;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;
+    width:fit-content;max-width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;
   }
   .chip{height:30px;padding:0 12px;border-radius:8px;font-size:11.5px;color:var(--sub)}
   .chip b{margin-left:7px;color:var(--faint);font-size:10px}
@@ -393,7 +397,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .chip.mute{border-color:transparent;padding-left:8px;font-size:10.5px}
   .search{max-width:460px;margin-bottom:24px}
   .search input{
-    height:38px;padding:0 32px;border-radius:10px;border-color:var(--line);
+    height:38px;padding:0 32px;border-radius:8px;border-color:var(--line);
     background:var(--surface);font-size:12.5px;color:var(--ink);box-shadow:0 1px 0 rgba(255,255,255,.035) inset;
   }
   .search input:focus{border-color:rgba(201,164,106,.45);box-shadow:0 0 0 3px var(--accent-soft)}
@@ -401,7 +405,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .search .clr{right:10px;color:var(--faint)}
 
   .host{
-    margin-bottom:18px;padding:0 18px;border:1px solid var(--line);border-radius:16px;
+    margin-bottom:18px;padding:0 18px;border:1px solid var(--line);border-radius:8px;
     background:linear-gradient(180deg,rgba(255,255,255,.025),transparent 72%),var(--surface);
     box-shadow:var(--card-shadow);
   }
@@ -429,7 +433,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
 
   .pgrid{gap:12px;padding-top:14px}
   .plug{
-    min-height:116px;padding:17px 18px;border-radius:14px;
+    min-height:116px;padding:17px 18px;border-radius:8px;
     background:linear-gradient(160deg,rgba(255,255,255,.035),transparent 58%),var(--surface);
     box-shadow:var(--card-shadow);
   }
@@ -446,14 +450,14 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .plug .ev em{font-size:8px;color:var(--accent);opacity:.7}
 
   .store-top{
-    padding:10px;margin-bottom:16px;border:1px solid var(--line);border-radius:14px;
+    padding:10px;margin-bottom:16px;border:1px solid var(--line);border-radius:8px;
     background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--surface);
     box-shadow:0 1px 0 rgba(255,255,255,.03) inset;
   }
   .search.wide{min-width:240px}
   .search.wide input{height:38px}
-  .seg{padding:3px;border-radius:9px;background:var(--well);border-color:var(--line)}
-  .seg button{height:30px;padding:0 14px;border-radius:7px;font-size:11px;letter-spacing:.02em}
+  .seg{padding:3px;border-radius:8px;background:var(--well);border-color:var(--line)}
+  .seg button{height:30px;padding:0 14px;border-radius:6px;font-size:11px;letter-spacing:.02em}
   .seg button.on{
     background:linear-gradient(180deg,#e4cda0,var(--accent));color:var(--on-accent);
     box-shadow:0 3px 10px rgba(201,164,106,.14);
@@ -461,7 +465,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .addbtn{height:34px;border-color:var(--line);background:rgba(255,255,255,.02)}
   .store-note{margin-bottom:18px;font-size:10.5px;line-height:1.8;color:var(--faint)}
   .localbar{margin:10px 0 14px;font-size:10.5px}
-  .slist{border-radius:16px;box-shadow:var(--shadow)}
+  .slist{border-radius:8px;box-shadow:var(--shadow)}
   .srow{padding:16px 18px;border-top-color:var(--line)}
   .srow .nm{font-size:14px;letter-spacing:-.01em}
   .srow .ds{font-size:11.5px;margin-top:3px}
@@ -478,7 +482,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .relbar{font-size:11px;color:var(--faint);margin:24px 0 12px}
   .relbar .btn{height:30px}
   .card{
-    position:relative;min-height:126px;padding:18px 18px 16px;border-radius:14px;overflow:hidden;
+    position:relative;min-height:126px;padding:18px 18px 16px;border-radius:8px;overflow:hidden;
     background:linear-gradient(160deg,rgba(255,255,255,.035),transparent 58%),var(--surface);
     box-shadow:var(--card-shadow);
   }
@@ -495,7 +499,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .card .t{font-size:14px;font-weight:650;letter-spacing:-.015em;padding-right:22px}
   .card .s{font-size:11px;color:var(--sub);line-height:1.6;min-height:35px;padding-right:12px}
   .card .r{margin-top:auto;font-size:9.5px;color:var(--sub);opacity:.72;padding-right:22px}
-  .card .del{top:8px;right:8px;width:22px;height:22px;border:1px solid var(--line);background:var(--surface2);color:var(--faint);border-radius:7px}
+  .card .del{top:8px;right:8px;width:22px;height:22px;border:1px solid var(--line);background:var(--surface2);color:var(--faint);border-radius:6px}
   .grid2,.grid3{gap:12px}
 
   .btn{
@@ -530,11 +534,11 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   .toast{
     background:var(--surface2);color:var(--ink);border:1px solid rgba(201,164,106,.35);
     box-shadow:0 18px 40px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.06) inset;
-    font-size:11.5px;padding:10px 18px;border-radius:10px;backdrop-filter:blur(12px);
+    font-size:11.5px;padding:10px 18px;border-radius:8px;backdrop-filter:blur(12px);
   }
   .modal-bg{background:rgba(4,5,8,.4);backdrop-filter:blur(4px)}
   .modal-box{
-    width:460px;padding:26px;border-radius:18px;
+    width:460px;padding:26px;border-radius:8px;
     background:linear-gradient(180deg,rgba(255,255,255,.045),transparent 42%),var(--surface);
     border-color:var(--line2);box-shadow:0 30px 80px rgba(0,0,0,.4);
   }
@@ -856,19 +860,17 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     background:linear-gradient(135deg,#c58a52,#9b5e2d);color:#fffaf5;
     box-shadow:0 14px 30px rgba(155,94,45,.24),inset 0 1px 0 rgba(255,255,255,.4);
   }
-  /* 液体玻璃的软边：浅色单独放宽圆角，深色保持原样 */
-  :root[data-theme="light"] .composer{border-radius:22px}
   :root[data-theme="light"] .sheet,
   :root[data-theme="light"] .slist,
   :root[data-theme="light"] .host,
-  :root[data-theme="light"] .store-top{border-radius:20px}
+  :root[data-theme="light"] .store-top{border-radius:8px}
   :root[data-theme="light"] .plug,
-  :root[data-theme="light"] .card{border-radius:18px}
-  :root[data-theme="light"] .modal-box{border-radius:22px}
-  :root[data-theme="light"] .rail-foot{border-radius:14px}
-  :root[data-theme="light"] .ghost{border-radius:10px}
-  :root[data-theme="light"] .search input{border-radius:11px}
-  :root[data-theme="light"] .switches{border-radius:12px}
+  :root[data-theme="light"] .card{border-radius:8px}
+  :root[data-theme="light"] .modal-box{border-radius:8px}
+  :root[data-theme="light"] .rail-foot{border-radius:8px}
+  :root[data-theme="light"] .ghost{border-radius:8px}
+  :root[data-theme="light"] .search input{border-radius:8px}
+  :root[data-theme="light"] .switches{border-radius:8px}
 
   @media (max-width:900px){
     .rail{width:76px;padding:18px 9px}
@@ -879,7 +881,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     .nav button.on::after{display:none}
     .bar{padding:26px 24px 20px}
     .bar h1{font-size:25px}
-    .stage{padding:24px 24px 52px}
+    .stage{padding:24px 24px 48px}
     .item{grid-template-columns:1fr;gap:2px}
     .pgrid,.grid2,.grid3{grid-template-columns:1fr}
   }
