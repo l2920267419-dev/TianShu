@@ -95,6 +95,11 @@ class JobManager:
 
     def _recover(self):
         with self.lock:
+            try:
+                for target in store.targets():
+                    store.cleanup_stale_stages(target["path"])
+            except Exception:
+                self.log("清理安装临时目录失败:\n" + traceback.format_exc())
             for item in self.jobs.values():
                 if item.get("status") in ACTIVE:
                     item.update(
@@ -282,8 +287,13 @@ class JobManager:
             with self.lock:
                 job = self.jobs.get(job_id)
                 if job:
+                    ctx = {"stage": job.get("stage"), "repo": job.get("repo"),
+                           "path": job.get("path"), "target": job.get("target")}
                     job.update(status="failed", stage="failed", ok=False,
-                               error=str(e), error_detail=traceback.format_exc(),
+                               error=str(e),
+                               error_detail="context=%s\n%s" % (
+                                   json.dumps(ctx, ensure_ascii=False),
+                                   traceback.format_exc()),
                                recoverable=True, finished=_now(), updated=_now())
                     self._save_locked()
             self.log("安装失败 [%s]: %s" % (job_id, e))
@@ -292,8 +302,12 @@ class JobManager:
             with self.lock:
                 job = self.jobs.get(job_id)
                 if job:
+                    ctx = {"stage": job.get("stage"), "repo": job.get("repo"),
+                           "path": job.get("path"), "target": job.get("target")}
                     job.update(status="failed", stage="failed", ok=False,
-                               error="安装失败", error_detail=detail,
+                               error="安装失败",
+                               error_detail="context=%s\n%s" % (
+                                   json.dumps(ctx, ensure_ascii=False), detail),
                                recoverable=True, finished=_now(), updated=_now())
                     self._save_locked()
             self.log("安装异常 [%s]:\n%s" % (job_id, detail))
