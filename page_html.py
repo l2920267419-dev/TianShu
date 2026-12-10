@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""界面 HTML 外壳；CSS/JS 由 page.py 注入，最终 PAGE 字节不变。"""
+"""界面 HTML 外壳；CSS/JS 由 page.py 注入，模板本身不持有样式值。"""
 HTML = r"""<!DOCTYPE html>
 <html lang="zh-CN" data-theme="dark">
 <head>
@@ -17,7 +17,7 @@ HTML = r"""<!DOCTYPE html>
       <div class="mark">枢</div>
       <div class="tx"><div class="n" data-i18n="brand">天枢</div><div class="s" data-i18n="brand.sub">万器归枢</div></div>
     </div>
-    <nav class="nav">
+    <nav class="nav" aria-label="主导航 / Main navigation">
       <button data-tab="match" class="on">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L16 16" stroke-linecap="round"/></svg>
         <span data-i18n="nav.match">匹配</span><span class="kbd">1</span>
@@ -36,12 +36,12 @@ HTML = r"""<!DOCTYPE html>
       </button>
     </nav>
     <div class="rail-foot">
-      <div id="cnt" data-i18n="cnt.scanning">正在检测…</div>
+      <div id="cnt" data-i18n="cnt.scanning" aria-live="polite">正在检测…</div>
       <div class="tm" id="tstamp"></div>
     </div>
   </aside>
 
-  <div class="main">
+  <div class="main" role="main">
     <header class="bar">
       <div class="tt">
         <h1 id="title">需求匹配</h1>
@@ -63,7 +63,7 @@ HTML = r"""<!DOCTYPE html>
     <div class="stage">
       <section class="panel on" id="p-match">
         <div class="composer">
-          <textarea id="q" rows="2" data-ph="match.ph"></textarea>
+          <textarea id="q" rows="2" data-ph="match.ph" aria-label="需求描述 / Requirement"></textarea>
           <div class="composer-bar">
             <span class="hint" id="hint"></span>
             <button class="go" id="go" data-i18n="btn.match">匹配</button>
@@ -77,15 +77,15 @@ HTML = r"""<!DOCTYPE html>
         </div>
 
         <div class="note" data-i18n="match.note">说场景就行，不用记名字。匹配看的是「你要做什么」，点名只是为了不让它跑偏。</div>
-        <div id="out"></div>
+        <div id="out" aria-live="polite"></div>
       </section>
 
       <section class="panel" id="p-list">
         <div class="switches" id="switches"></div>
         <div class="search" id="sbar">
           <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L16 16" stroke-linecap="round"/></svg>
-          <input id="lq" type="text" data-ph="list.ph">
-          <button class="clr" id="lqclr" data-title="btn.clear">×</button>
+          <input id="lq" type="text" data-ph="list.ph" aria-label="搜索技能 / Search skills">
+          <button class="clr" id="lqclr" data-title="btn.clear" aria-label="清空 / Clear">×</button>
         </div>
         <div id="hosts"></div>
       </section>
@@ -98,8 +98,8 @@ HTML = r"""<!DOCTYPE html>
         <div class="store-top">
           <div class="search wide" id="sbar2">
             <svg class="ic" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L16 16" stroke-linecap="round"/></svg>
-            <input id="sq" type="text" data-ph="store.ph">
-            <button class="clr" id="sqclr" data-title="btn.clear">×</button>
+            <input id="sq" type="text" data-ph="store.ph" aria-label="搜索商店 / Search store">
+            <button class="clr" id="sqclr" data-title="btn.clear" aria-label="清空 / Clear">×</button>
           </div>
           <div class="seg" id="seg">
             <button data-kind="skill" class="on" data-i18n="seg.skill">技能</button>
@@ -111,7 +111,7 @@ HTML = r"""<!DOCTYPE html>
         <div class="store-note" id="storeNote"></div>
         <div class="localbar" id="localBar"><span data-i18n="repo.target">安装位置</span>
           <select class="tsel" id="localTarget"></select></div>
-        <div class="jobbar" id="jobBar"></div>
+        <div class="jobbar" id="jobBar" aria-live="polite"></div>
         <div id="storeBody"></div>
       </section>
 
@@ -125,7 +125,7 @@ HTML = r"""<!DOCTYPE html>
             </div>
             <button class="x" data-close="1" data-title="btn.close">×</button>
           </div>
-          <div class="dfilter"><input id="dFilter" type="text" data-ph="repo.filter" spellcheck="false"></div>
+          <div class="dfilter"><input id="dFilter" type="text" data-ph="repo.filter" spellcheck="false" aria-label="筛选仓库技能 / Filter skills"></div>
           <div class="drawer-body" id="drawerBody"></div>
         </aside>
       </div>

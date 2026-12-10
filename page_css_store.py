@@ -136,48 +136,6 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
      v5 visual layer — Obsidian & Brass
      只改视觉，不改任何数据与交互逻辑
      ============================================================ */
-  :root{
-    --font-ui:"Noto Sans SC","Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
-    --font-display:"Noto Sans SC","Segoe UI Variable Display","Segoe UI","Microsoft YaHei UI",system-ui,sans-serif;
-    --font-brand:"Noto Serif SC","Noto Sans SC","Songti SC",Georgia,serif;
-    --font-mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
-    --r-sm:6px; --r-md:8px; --r-lg:8px;
-    --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-8:48px; --sp-9:64px;
-    --fs-body:14px; --fs-display:30px;
-  }
-  :root[data-theme="dark"]{
-    --bg:#08090c; --rail:#0d0f13; --surface:#12151b; --surface2:#171b22; --sheet:#11141a; --well:#0b0d11;
-    --ink:#f2efe7; --ink2:#d9d4c8; --sub:#a09b8f; --faint:#827d71;
-    --line:rgba(255,255,255,.075); --line2:rgba(255,255,255,.15); --hover:#1a1e25;
-    --accent:#c9a46a; --accent-soft:rgba(201,164,106,.13); --on-accent:#1a140c;
-    --ok:#8fc2a2; --warn:#d8a66a;
-    --shadow:0 1px 0 rgba(255,255,255,.035) inset,0 18px 44px rgba(0,0,0,.26);
-    --card-shadow:0 14px 34px rgba(0,0,0,.16);
-    --grain:rgba(255,255,255,.032);
-    --rail-top:#12151a; --rail-bottom:#090b0e; --rail-hover:rgba(255,255,255,.04);
-    --rail-line:rgba(255,255,255,.025); --rail-on:rgba(255,255,255,.015);
-    --rail-glow:rgba(201,164,106,.12); --halo:rgba(201,164,106,.09); --halo2:rgba(255,255,255,.035);
-    --sk1:rgba(255,255,255,.07); --sk2:rgba(255,255,255,.16);
-    --scroll:rgba(255,255,255,.14);
-  }
-  :root[data-theme="light"]{
-    --bg:#edf1f8; --rail:rgba(255,255,255,.45);
-    --surface:rgba(255,255,255,.56); --surface2:rgba(255,255,255,.42);
-    --sheet:rgba(255,255,255,.52); --well:rgba(255,255,255,.34);
-    --ink:#182133; --ink2:#34445c; --sub:#4d5b70; --faint:#606c7e;
-    --line:rgba(255,255,255,.74); --line2:rgba(255,255,255,.94); --hover:rgba(255,255,255,.48);
-    --accent:#9b5e2d; --accent-soft:rgba(155,94,45,.12); --on-accent:#fffaf2;
-    --ok:#2f7659; --warn:#9b5e2d;
-    --shadow:0 24px 60px rgba(74,93,124,.15),inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(255,255,255,.35);
-    --card-shadow:0 16px 40px rgba(74,93,124,.12),inset 0 1px 0 rgba(255,255,255,.95);
-    --grain:rgba(64,82,110,.025);
-    --rail-top:rgba(255,255,255,.64); --rail-bottom:rgba(255,255,255,.34);
-    --rail-hover:rgba(255,255,255,.55);
-    --rail-line:rgba(255,255,255,.7); --rail-on:rgba(255,255,255,.3);
-    --rail-glow:rgba(255,255,255,.4); --halo:rgba(255,255,255,0); --halo2:rgba(255,255,255,0);
-    --sk1:rgba(74,93,124,.1); --sk2:rgba(74,93,124,.18);
-    --scroll:rgba(74,93,124,.22);
-  }
   html{background:var(--bg);scrollbar-color:var(--scroll) transparent;scrollbar-width:thin}
   ::-webkit-scrollbar{width:10px;height:10px}
   ::-webkit-scrollbar-track{background:transparent}
@@ -872,7 +830,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   :root[data-theme="light"] .search input{border-radius:8px}
   :root[data-theme="light"] .switches{border-radius:8px}
 
-  @media (max-width:900px){
+  @media (max-width:980px){
     .rail{width:76px;padding:18px 9px}
     .brand{justify-content:center;padding:0 0 22px}
     .brand .tx,.rail-foot,.nav button span{display:none}
@@ -880,7 +838,7 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
     .nav button{justify-content:center;padding:0}
     .nav button.on::after{display:none}
     .bar{padding:26px 24px 20px}
-    .bar h1{font-size:25px}
+    .bar h1{font-size:22px}
     .stage{padding:24px 24px 48px}
     .item{grid-template-columns:1fr;gap:2px}
     .pgrid,.grid2,.grid3{grid-template-columns:1fr}
@@ -888,4 +846,115 @@ CSS_STORE = r"""/* ---------- 商店 ---------- */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   }
+
+  /* ============================================================
+     v5.2 信息层级：结果提示词默认收起，商店来源改为行式清单
+     只调整展示密度与阅读顺序，不动任何数据/接口
+     ============================================================ */
+  body{letter-spacing:0}
+  .stage > .panel{width:100%;max-width:1080px}
+  #p-store{max-width:none}
+
+  /* 结果行：描述是主语，提示词是次级操作 */
+  .row .idx{width:28px;height:28px;font-size:10px}
+  .row .src{font-size:10.5px;padding:2px 8px}
+  .row p{margin-top:5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .act{margin-top:8px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .act .ptext{
+    order:3;flex:1 0 100%;margin-top:2px;padding:10px 12px;border-radius:var(--r-md);
+    font-size:11.5px;line-height:1.65;white-space:pre-wrap;
+  }
+  .act .ptext[hidden]{display:none}
+  .act .plabel{font-size:10px;letter-spacing:.12em;margin-bottom:4px}
+  .prompt-toggle{
+    appearance:none;background:transparent;border:1px solid var(--line);color:var(--sub);
+    height:28px;padding:0 10px;border-radius:var(--r-md);font:inherit;font-size:11px;
+    display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:.14s;
+  }
+  .prompt-toggle .chev{display:inline-block;transition:transform .16s;font-size:12px;line-height:1}
+  .prompt-toggle:hover{border-color:var(--line2);color:var(--ink);background:var(--hover)}
+  .prompt-toggle[aria-expanded="true"]{border-color:rgba(201,164,106,.38);color:var(--accent);background:var(--accent-soft)}
+  .prompt-toggle[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .act button[data-copy]{height:28px;border-radius:var(--r-md);font-size:11px}
+
+  /* 商店来源：从三列大卡改为单列行清单，搜索/安装仍是主操作 */
+  .source-list{
+    border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+    background:var(--sheet);box-shadow:var(--shadow);
+  }
+  .source-row{
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px) 16px;
+    gap:16px;align-items:center;padding:14px 16px;border-top:1px solid var(--line);
+    cursor:pointer;transition:background .14s,border-color .14s;
+  }
+  .source-row:first-child{border-top:0}
+  .source-row:hover{background:var(--hover)}
+  .source-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+  .source-row .source-main{min-width:0}
+  .source-row .t{font-size:13.5px;font-weight:650;letter-spacing:-.01em;padding-right:22px;overflow-wrap:anywhere}
+  .source-row .s{margin-top:2px;font-size:11.5px;line-height:1.55;color:var(--sub);overflow-wrap:anywhere}
+  .source-row .r{font-family:var(--font-mono);font-size:10px;color:var(--faint);text-align:right;overflow-wrap:anywhere}
+  .source-row .chev{font-size:16px;color:var(--line2);text-align:right;transition:transform .14s,color .14s}
+  .source-row:hover .chev{color:var(--accent);transform:translateX(2px)}
+  .source-row .del{
+    position:absolute;top:8px;right:8px;width:22px;height:22px;display:grid;place-items:center;
+    border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface2);color:var(--faint);
+    opacity:0;transition:.14s;z-index:1;
+  }
+  .source-row:hover .del,.source-row:focus-within .del{opacity:1}
+  .source-row .del:hover{background:var(--hover);color:var(--ink)}
+  .source-row .del:focus-visible{opacity:1;outline:2px solid var(--accent);outline-offset:1px}
+
+  /* 小字号只保留给真正的辅助信息，并统一提高到可读下限 */
+  .brand .s{font-size:10px}
+  .bar .tt::before{font-size:10px;letter-spacing:.16em}
+  .rail-foot .tm{font-size:10px}
+  .rowline .lb{font-size:10px}
+  .row .src{font-size:10.5px}
+  .conf .cv{font-size:10px}
+  .gcap{font-size:10.5px}
+  .host-h .n{font-size:10.5px}
+  .host-h .p{font-size:10px}
+  .item .dp{font-size:10px}
+  .plug .st,.plug .ev,.plug .ev em{font-size:10px}
+  .store-note,.localbar{font-size:11.5px}
+  .fld span{font-size:10.5px}
+  .drawer-head p{font-size:11.5px}
+
+  /* 浅色只保留冷中性底 + 一点黄铜暖光，不再铺粉蓝渐变 */
+  :root[data-theme="light"] body::before{
+    background:
+      radial-gradient(900px 520px at 92% -10%,rgba(138,90,43,.10),transparent 62%),
+      radial-gradient(700px 500px at 0% 100%,rgba(47,107,79,.06),transparent 66%),
+      linear-gradient(180deg,#f8f9f9,var(--bg) 58%,#eef1f2);
+  }
+  :root[data-theme="light"] body::after{opacity:.16}
+  :root[data-theme="light"] .win-frame{border-color:rgba(23,32,43,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+  :root[data-theme="light"] .card::before{background:linear-gradient(90deg,transparent,rgba(138,90,43,.28),transparent);opacity:.5}
+  :root[data-theme="light"] .drawer-bg,
+  :root[data-theme="light"] .modal-bg{background:rgba(23,32,43,.20);backdrop-filter:blur(6px)}
+  :root[data-theme="light"] .drawer-panel,
+  :root[data-theme="light"] .modal-box,
+  :root[data-theme="light"] .rail,
+  :root[data-theme="light"] .rail-foot,
+  :root[data-theme="light"] .composer,
+  :root[data-theme="light"] .sheet,
+  :root[data-theme="light"] .slist,
+  :root[data-theme="light"] .host,
+  :root[data-theme="light"] .plug,
+  :root[data-theme="light"] .card,
+  :root[data-theme="light"] .modal-box{
+    border-color:rgba(23,32,43,.12);
+  }
+
+  @media (max-width:980px){
+    .source-row{grid-template-columns:minmax(0,1fr) 16px;gap:10px}
+    .source-row .r{display:none}
+  }
+
+  /* 统一按压态与禁用态：让鼠标、键盘和触摸都有明确反馈 */
+  button:disabled{cursor:not-allowed;opacity:.46}
+  .chip:active,.prompt-toggle:active,.src-del:active{transform:translateY(1px)}
+  .source-row:active{background:var(--hover)}
+  .source-row:active .chev{transform:translateX(2px)}
 """

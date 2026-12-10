@@ -1,20 +1,6 @@
 # -*- coding: utf-8 -*-
-"""设计令牌、左侧栏、主区、输入、结果、清单、插件样式。"""
+"""基础布局与组件：左侧栏、主区、输入、结果、清单、插件。"""
 CSS_BASE = r"""
-  :root[data-theme="light"]{
-    --bg:#f4f2ee; --rail:#efece6; --surface:#fffefb; --surface2:#faf8f4; --sheet:#fffefb;
-    --ink:#1b1a17; --ink2:#3b3a35; --sub:#6d6b64; --faint:#9c9a91;
-    --line:#e0dcd3; --line2:#cbc6ba; --hover:#f2efe9;
-    --accent:#8a5a2b; --accent-soft:rgba(138,90,43,.09); --ok:#4a6b52; --warn:#8a5a2b;
-    --shadow:0 1px 2px rgba(28,26,22,.04),0 8px 24px rgba(28,26,22,.04);
-  }
-  :root[data-theme="dark"]{
-    --bg:#0c0c0d; --rail:#111113; --surface:#171718; --surface2:#1c1c1e; --sheet:#151517;
-    --ink:#f2f1ee; --ink2:#d8d6d0; --sub:#9b9994; --faint:#6b6a66;
-    --line:#26262a; --line2:#37373d; --hover:#1e1e21;
-    --accent:#c9a06a; --accent-soft:rgba(201,160,106,.12); --ok:#84bd97; --warn:#d3a163;
-    --shadow:0 1px 2px rgba(0,0,0,.3);
-  }
   *{box-sizing:border-box}
   html,body{height:100%}
   html{scrollbar-color:var(--line2) transparent;scrollbar-width:thin}
@@ -24,8 +10,8 @@ CSS_BASE = r"""
   ::selection{background:var(--accent-soft)}
   body{
     margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Segoe UI Variable Text","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    font-family:var(--font-ui);
+    font-size:var(--fs-body);line-height:1.6;-webkit-font-smoothing:antialiased;
     font-feature-settings:"ss01" 1,"cv05" 1;
   }
   .app{display:flex;min-height:100%}

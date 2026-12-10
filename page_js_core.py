@@ -48,7 +48,7 @@ var STR = {
     'match.note': '说场景就行，不用记名字。匹配看的是「你要做什么」，点名只是为了不让它跑偏。',
     'lb.recent': '最近',
     'lvl.hi': '很匹配', 'lvl.match': '匹配', 'lvl.ok': '可用', 'lvl.low': '参考',
-    'copied': '已复制', 'prompt': '提示词', 'copyPrompt': '复制提示词',
+    'copied': '已复制', 'prompt': '提示词', 'copyPrompt': '复制提示词', 'prompt.show': '查看提示词', 'prompt.hide': '收起提示词',
     'sect.main': '主用', 'sect.mainEm': '按这个来就对了', 'copyAll': '复制全部提示词',
     'sect.near': '最接近', 'sect.nearEm': '没十足把握，换个说法会更准',
     'empty.title': '这个说法没对上号', 'empty.tip': '把「做什么、给谁用、要什么结果」补齐，命中率会高很多',
@@ -147,7 +147,7 @@ var STR = {
     'match.note': 'Describe the situation; no need to recall names. Matching reads what you want to do.',
     'lb.recent': 'Recent',
     'lvl.hi': 'Strong', 'lvl.match': 'Match', 'lvl.ok': 'Usable', 'lvl.low': 'Reference',
-    'copied': 'Copied', 'prompt': 'Prompt', 'copyPrompt': 'Copy prompt',
+    'copied': 'Copied', 'prompt': 'Prompt', 'copyPrompt': 'Copy prompt', 'prompt.show': 'Show prompt', 'prompt.hide': 'Hide prompt',
     'sect.main': 'Use this', 'sect.mainEm': 'Follow this one', 'copyAll': 'Copy all prompts',
     'sect.near': 'Closest', 'sect.nearEm': 'Not fully sure, rephrase for better hits',
     'empty.title': 'Nothing matched', 'empty.tip': 'Add what you build, who it is for, and the outcome',
@@ -320,7 +320,9 @@ var CUR = 'match';
 function setTab(id){
   CUR = id;
   document.querySelectorAll('.nav button').forEach(function(b){
-    b.classList.toggle('on', b.dataset.tab === id);
+    var on = b.dataset.tab === id;
+    b.classList.toggle('on', on);
+    if(on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   document.querySelectorAll('.panel').forEach(function(p){
     p.classList.toggle('on', p.id === 'p-' + id);
@@ -353,6 +355,12 @@ function lvlOf(pct){
   if(pct >= 56) return [t('lvl.ok'), ''];
   return [t('lvl.low'), ''];
 }
+function promptHTML(prompt){
+  return '<div class="act"><button class="prompt-toggle" data-prompt-toggle aria-expanded="false">' +
+    t('prompt.show') + '<span class="chev" aria-hidden="true">⌄</span></button>' +
+    '<button data-copy="' + esc(prompt) + '">' + t('copyPrompt') + '</button>' +
+    '<div class="ptext" hidden><span class="plabel">' + t('prompt') + '</span>' + esc(prompt) + '</div></div>';
+}
 function rowHTML(item, idx, offset){
   var n = idx + (offset || 0) + 1;
   var pct = Math.round((item.score || 0) * 100);
@@ -362,10 +370,9 @@ function rowHTML(item, idx, offset){
   return '<div class="row"><span class="idx">' + (n < 10 ? '0' : '') + n + '</span>' +
     '<div class="body"><div class="head"><span class="nm">' + esc(item.name) + '</span>' +
     '<span class="src">' + esc(item.source) + '</span></div>' +
-    '<p>' + esc(item.desc) + '</p>' +
+    '<p title="' + esc(item.desc) + '">' + esc(item.desc) + '</p>' +
     (why ? '<div class="why">' + why + '</div>' : '') +
-    '<div class="act"><div class="ptext"><span class="plabel">' + t('prompt') + '</span>' + esc(prompt) + '</div>' +
-    '<button data-copy="' + esc(prompt) + '">' + t('copyPrompt') + '</button></div></div>' +
+    (prompt ? promptHTML(prompt) : '') + '</div>' +
     '<div class="conf ' + lv[1] + '"><span class="cv" title="' + pct + '%">' + lv[0] + '</span></div></div>';
 }
 
@@ -431,8 +438,7 @@ function render(d){
       html += '<div class="plug"><div class="ph"><span class="nm">' + esc(p.name) + '</span>' +
         '<span class="st ' + (p.kind === 'no' ? 'no' : '') + '">' + esc(statusText(p.status)) + '</span></div>' +
         '<p>' + esc(p.desc) + '</p>' +
-        (pp ? '<div class="act"><div class="ptext"><span class="plabel">' + t('prompt') + '</span>' + esc(pp) + '</div>' +
-          '<button data-copy="' + esc(pp) + '">' + t('copyPrompt') + '</button></div>' : '') +
+        (pp ? promptHTML(pp) : '') +
         '<div class="ev"><em>' + t('plug.belongs') + '</em><span>' + esc(hostLabel(p.host)) + '</span></div></div>';
     });
     html += '</div></div>';
@@ -441,6 +447,16 @@ function render(d){
   out.innerHTML = html;
   out.querySelectorAll('button[data-copy]').forEach(function(b){
     b.addEventListener('click', function(){ copyText(b.getAttribute('data-copy'), b); });
+  });
+  out.querySelectorAll('[data-prompt-toggle]').forEach(function(b){
+    b.addEventListener('click', function(){
+      var p = b.parentElement.querySelector('.ptext');
+      if(!p) return;
+      var open = p.hasAttribute('hidden');
+      if(open) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if(b.firstChild) b.firstChild.nodeValue = open ? t('prompt.hide') : t('prompt.show');
+    });
   });
   out.querySelectorAll('button[data-eg]').forEach(function(b){
     b.addEventListener('click', function(){

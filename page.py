@@ -7,7 +7,9 @@ from page_css_store import CSS_STORE
 from page_js_core import JS_CORE
 from page_js_app import JS_APP
 from page_js_store import JS_STORE
+from ui_tokens import TOKENS
 
-CSS = CSS_BASE + CSS_STORE
+# 令牌必须放在最前，页面样式只消费变量，不反向覆盖配置。
+CSS = TOKENS + CSS_BASE + CSS_STORE
 JS = JS_CORE + JS_APP + JS_STORE
 PAGE = HTML.replace("__CSS__", CSS).replace("__JS__", JS)

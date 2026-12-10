@@ -21,8 +21,8 @@ with sync_playwright() as p:
     page.wait_for_load_state("networkidle")
 
     page.click('.nav button[data-tab="store"]')
-    page.wait_for_selector(".card[data-repo]", timeout=10000)
-    print("精选来源:", page.locator(".card[data-repo]").count())
+    page.wait_for_selector(".source-row[data-repo]", timeout=10000)
+    print("精选来源:", page.locator(".source-row[data-repo]").count())
     page.screenshot(path=os.path.join(SHOT_DIR, "商店预览.png"), full_page=False)
 
     page.fill("#sq", "ppt")
@@ -41,7 +41,7 @@ with sync_playwright() as p:
     page.click('#seg button[data-kind="skill"]')
     page.fill("#sq", "")
     page.wait_for_timeout(600)
-    page.click('.card[data-repo="anthropics/skills"]')
+    page.click('.source-row[data-repo="anthropics/skills"]')
     page.wait_for_selector("#drawerBody .dskill", timeout=25000)
     print("抽屉技能数:", page.locator("#drawerBody .dskill").count(),
           "| 首条:", page.locator("#drawerBody .dskill .nm").first.inner_text())

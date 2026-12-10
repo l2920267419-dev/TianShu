@@ -164,12 +164,13 @@ function storeIdle(){
   });
   var html = '';
   groups.forEach(function(g){
-    html += '<div class="sect" style="margin-top:0"><div class="sect-h"><h2>' + esc(g) + '</h2><span class="rule"></span></div><div class="grid3">';
+    html += '<div class="sect" style="margin-top:0"><div class="sect-h"><h2>' + esc(g) + '</h2><span class="rule"></span></div><div class="source-list">';
     map[g].forEach(function(c){
-      html += '<div class="card" data-repo="' + esc(c.repo) + '">' +
-        (c.custom ? '<button class="del" data-del="' + esc(c.repo) + '" title="×">×</button>' : '') +
-        '<div class="t">' + esc(srcName(c)) + '</div>' +
-        '<div class="s">' + esc(srcNote(c)) + '</div><div class="r">' + esc(c.repo) + '</div></div>';
+      html += '<div class="source-row" data-repo="' + esc(c.repo) + '" tabindex="0" role="button">' +
+        (c.custom ? '<button class="del" data-del="' + esc(c.repo) + '" title="×" aria-label="' + esc(t('btn.close')) + '">×</button>' : '') +
+        '<div class="source-main"><div class="t">' + esc(srcName(c)) + '</div>' +
+        '<div class="s">' + esc(srcNote(c)) + '</div></div>' +
+        '<div class="r">' + esc(c.repo) + '</div><span class="chev" aria-hidden="true">›</span></div>';
     });
     html += '</div></div>';
   });
@@ -177,7 +178,12 @@ function storeIdle(){
     '<div class="note" style="margin:0">' + t('store.howBody') + '</div></div>';
   storeBody.innerHTML = html;
   storeBody.querySelectorAll('[data-repo]').forEach(function(el){
-    el.addEventListener('click', function(){ openRepo(el.getAttribute('data-repo')); });
+    function openSource(){ openRepo(el.getAttribute('data-repo')); }
+    el.addEventListener('click', openSource);
+    el.addEventListener('keydown', function(ev){
+      if(ev.target !== el) return;
+      if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openSource(); }
+    });
   });
   storeBody.querySelectorAll('[data-del]').forEach(function(b){
     b.addEventListener('click', function(ev){
