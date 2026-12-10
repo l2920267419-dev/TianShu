@@ -1,0 +1,18 @@
+# 运行与构建产物
+*.exe
+build/
+dist/
+*.spec
+__pycache__/
+*.py[cod]
+
+# 日志、缓存与临时安装目录
+*.log
+*.log.*
+install_cache/
+.tianshu-stage-*
+
+# 备份与测试产物
+_rollback_*/
+截图/
+icon_preview.png
