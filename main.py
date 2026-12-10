@@ -165,6 +165,7 @@ _state = {
     "skipped": 0,
 }
 _state_json = None
+_state_rev = 0
 SCAN_LOCK = threading.RLock()
 _cli_cache = {}
 
@@ -176,9 +177,11 @@ def log(msg):
     try:
         LOG_DIR.mkdir(parents=True, exist_ok=True)
         path = LOG_DIR / (datetime.now().strftime("%Y-%m-%d") + ".log")
+        if path.exists() and path.stat().st_size > 5 * 1024 * 1024:
+            path.replace(path.with_name(path.name + ".1"))
         with open(path, "a", encoding="utf-8") as fp:
             fp.write("[%s] %s\n" % (datetime.now().strftime("%H:%M:%S"), msg))
-        for old in LOG_DIR.glob("*.log"):
+        for old in LOG_DIR.glob("*.log*"):
             if (datetime.now() - datetime.fromtimestamp(old.stat().st_mtime)).days > 7:
                 old.unlink(missing_ok=True)
     except Exception:
@@ -476,9 +479,10 @@ def total_plugins():
 
 
 def refresh():
-    global _state_json
+    global _state_json, _state_rev
     with SCAN_LOCK:
         scan_all()
+        _state_rev += 1
         _state_json = None
         log("扫描完成：%d 个软件，%d 条 skill（去重 %d），%d 个插件，跳过 %d 个安全测试类"
             % (len(_state["hosts"]), total_entries(), len(_state["pool"]),
@@ -489,6 +493,7 @@ def state_payload():
     with SCAN_LOCK:
         return {
             "hosts": _state["hosts"],
+            "rev": _state_rev,
             "scanned_at": _state["scanned_at"],
             "entries": total_entries(),
             "unique": len(_state["pool"]),
