@@ -1722,6 +1722,7 @@ qEl.addEventListener('keydown', function(e){
 
 /* ---------- 技能 ---------- */
 var DATA = null;
+var STATE_REV = 0;
 var activeSw = '';
 
 function shortPath(p){
@@ -1809,6 +1810,9 @@ function paintPlugins(){
 
 /* ---------- 状态 ---------- */
 function paintState(d){
+  if(!d) return;
+  if(d.rev != null && d.rev < STATE_REV) return;
+  if(d.rev != null) STATE_REV = d.rev;
   DATA = d;
   document.getElementById('cnt').innerHTML = t('state.line', d.hosts.length, d.entries, d.plugins);
   document.getElementById('tstamp').textContent = t('state.stamp', d.scanned_at);
@@ -1894,6 +1898,7 @@ document.getElementById('histClear').addEventListener('click', clearHist);
 /* ---------- 商店 ---------- */
 var SEG = 'skill';
 var STORE_SEQ = 0;
+var STORE_CTRL = null;
 var STORE_HOME = null;
 var STORE_INDEX = null;
 var INDEX_LOADING = false;
@@ -1924,6 +1929,7 @@ function installedNames(){
 /* ---------- 安装任务 ---------- */
 var JOB_TIMER = null;
 var JOB_ACTIVE = false;
+var JOB_SIG = '';
 function jobStage(j){
   var p = j.progress || {};
   if(j.stage === 'downloading') return t('job.stage.downloading', p.files_done || 0, p.files_total || 0);
@@ -1943,7 +1949,15 @@ function refreshJobs(){
     var show = jobs.filter(function(j){
       return j.status !== 'cleaned' && (j.can_cancel || j.can_retry || j.can_cleanup);
     }).slice(0, 4);
-    if(!show.length){ jobBar.classList.remove('on'); jobBar.innerHTML = ''; return; }
+    var sig = JSON.stringify(show.map(function(j){
+      var p = j.progress || {};
+      return [j.id, j.status, j.stage, j.can_cancel, j.can_retry, j.can_cleanup,
+              j.error, p.files_done || 0, p.files_total || 0,
+              p.bytes_done || 0, p.bytes_total || 0, LANG];
+    }));
+    if(!show.length){ JOB_SIG = ''; jobBar.classList.remove('on'); jobBar.innerHTML = ''; return; }
+    if(sig === JOB_SIG) return;
+    JOB_SIG = sig;
     var html = '<div class="jobrow" style="border-top:none;font-size:10.5px;color:var(--faint)">' +
       '<b style="color:var(--sub);font-weight:600">' + esc(t('job.title')) + '</b></div>';
     show.forEach(function(j){
@@ -2084,10 +2098,13 @@ function storeSearch(){
   var q = document.getElementById('sq').value.trim();
   if(SEG === 'local'){ storeLocal(q); return; }
   var seq = ++STORE_SEQ;
+  if(STORE_CTRL) STORE_CTRL.abort();
+  STORE_CTRL = new AbortController();
   showLocalBar(false);
   noteEl.textContent = t('store.searching');
   storeBody.innerHTML = '';
-  fetch('/api/store/search?kind=' + SEG + '&q=' + encodeURIComponent(q))
+  fetch('/api/store/search?kind=' + SEG + '&q=' + encodeURIComponent(q),
+        {signal: STORE_CTRL.signal})
     .then(function(r){ return r.json().then(function(d){ return {ok: r.ok, d: d}; }); })
     .then(function(x){
       if(seq !== STORE_SEQ) return;
@@ -2095,7 +2112,7 @@ function storeSearch(){
       SEG === 'mcp' ? renderMcp(x.d, q) : renderSkills(x.d, q);
     })
     .catch(function(e){
-      if(seq !== STORE_SEQ) return;
+      if(seq !== STORE_SEQ || e.name === 'AbortError') return;
       noteEl.textContent = '';
       storeBody.innerHTML = '<div class="empty"><h3>' + t('store.notFound') + '</h3><p>' + esc(e.message) + '</p></div>';
     });
