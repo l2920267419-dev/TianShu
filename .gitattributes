@@ -1,0 +1,5 @@
+# Keep the launcher byte-for-byte compatible with Chinese Windows cmd.
+*.bat -text
+
+# Screenshots are binary assets.
+*.png binary
