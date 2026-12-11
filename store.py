@@ -119,7 +119,7 @@ def targets():
 
 
 # ---------------------------------------------------------------- 网络
-def _request(url, timeout=25, accept="application/json"):
+def _request(url, accept="application/json"):
     headers = {"User-Agent": UA, "Accept": accept}
     token = os.environ.get("GITHUB_TOKEN")
     if token and "api.github.com" in url:
@@ -131,7 +131,7 @@ def _fetch(url, timeout=25, limit=8_000_000, cancel=None):
     last = None
     for attempt in range(2):
         try:
-            with urllib.request.urlopen(_request(url, timeout), timeout=timeout) as r:
+            with urllib.request.urlopen(_request(url), timeout=timeout) as r:
                 expected = 0
                 try:
                     expected = int(r.headers.get("Content-Length") or 0)
@@ -234,6 +234,23 @@ def _cache_stale(key):
         return box.get("v") if box else None
 
 
+def _cache_write(box):
+    """把缓存写回磁盘；先写临时文件再原子替换，失败时保留旧缓存。"""
+    tmp = CACHE_FILE.with_name(CACHE_FILE.name + ".tmp")
+    try:
+        DATA_DIR.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(json.dumps(box, ensure_ascii=False, separators=(",", ":")),
+                       encoding="utf-8")
+        os.replace(tmp, CACHE_FILE)
+        return CACHE_FILE.stat().st_mtime_ns
+    except Exception:
+        try:
+            tmp.unlink(missing_ok=True)
+        except Exception:
+            pass
+        return None
+
+
 def _cache_put(key, val, ttl=None):
     global _cache_mtime
     with _cache_lock:
@@ -244,13 +261,7 @@ def _cache_put(key, val, ttl=None):
         if len(box) > 80:
             for k in sorted(box, key=lambda x: box[x].get("t", 0))[:20]:
                 box.pop(k, None)
-        try:
-            DATA_DIR.mkdir(parents=True, exist_ok=True)
-            CACHE_FILE.write_text(json.dumps(box, ensure_ascii=False, separators=(",", ":")),
-                                  encoding="utf-8")
-            _cache_mtime = CACHE_FILE.stat().st_mtime_ns
-        except Exception:
-            _cache_mtime = None
+        _cache_mtime = _cache_write(box)
 
 
 def _cache_drop(key):
@@ -259,12 +270,7 @@ def _cache_drop(key):
         box = _cache_load()
         if key in box:
             box.pop(key, None)
-            try:
-                CACHE_FILE.write_text(json.dumps(box, ensure_ascii=False, separators=(",", ":")),
-                                      encoding="utf-8")
-                _cache_mtime = CACHE_FILE.stat().st_mtime_ns
-            except Exception:
-                _cache_mtime = None
+            _cache_mtime = _cache_write(box)
 
 
 # ---------------------------------------------------------------- 解析
@@ -738,6 +744,16 @@ def install_skill(repo, path, target_id="doubao", control=None, cache_dir=None):
     if not blobs:
         raise StoreError("仓库里找不到这个技能目录，可能刚被删了")
 
+    # jsDelivr 清单只有路径，没有 Git blob SHA 和大小；没有可信摘要时拒绝安装，
+    # 不把“CDN 当前返回的内容”当作仓库原文。
+    untrusted = [x["path"] for x in blobs
+                 if "size" not in x or not x.get("sha")]
+    if untrusted:
+        raise StoreError(
+            "GitHub 文件清单缺少大小或 SHA，无法校验下载完整性，已拒绝安装。"
+            "请等 GitHub 限流恢复后重试。"
+        )
+
     seen = {}
     base_parts = base.split("/") if base else []
     for item in blobs:
@@ -839,9 +855,9 @@ def install_skill(repo, path, target_id="doubao", control=None, cache_dir=None):
                 item2 = dict(item, path=path2)
                 _check_blob(item2, blob)
                 return item2, blob
-        if "不存在" in str(err) and name.lower() != "skill.md":
-            # 清单可能来自缓存或 jsDelivr，个别文件已改名/删除，跳过不影响整体
-            return dict(item, path=None, _rel=None), None
+        if "不存在" in str(err):
+            # 清单里的文件在下载时消失了，不能把缺文件的技能当成完整安装。
+            raise StoreError("清单里的文件下载失败：%s" % item["path"])
         raise StoreError("下 %s 失败：%s" % (item["path"], err or "网络不通"))
 
     fetched = []
@@ -1049,19 +1065,17 @@ def add_source(repo, label=""):
 
     meta = _repo_meta(repo)
     branch = meta.get("default_branch") or "main"
-    count = None
     try:
         tree = _tree(repo, branch)
-    except StoreError:
-        tree = None
-    if tree is not None:
-        count = len(_skill_items(tree, repo))
-        if not count:
-            raise StoreError("这个仓库里没有 SKILL.md，不能当来源")
+    except StoreError as e:
+        raise StoreError("来源校验失败：读不到仓库文件清单（%s）" % e)
+    count = len(_skill_items(tree, repo))
+    if not count:
+        raise StoreError("这个仓库里没有 SKILL.md，不能当来源")
 
     entry = {"repo": repo, "label": (label or "").strip()[:40] or repo.split("/")[-1],
-             "note": ("自建来源 · %d 个技能" % count) if count else "自建来源",
-             "note_en": ("Custom · %d skills" % count) if count else "Custom source"}
+             "note": "自建来源 · %d 个技能" % count,
+             "note_en": "Custom · %d skills" % count}
     items = _load_custom()
     items.append(entry)
     _save_custom(items)

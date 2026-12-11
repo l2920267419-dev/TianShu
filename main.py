@@ -5,9 +5,11 @@
 输入一句需求再反查该用谁。
 """
 
+import hmac
 import json
 import os
 import re
+import secrets
 import sys
 import threading
 import time
@@ -34,6 +36,8 @@ PREFS_FILE = DATA_DIR / "prefs.json"
 PREFS_LOCK = threading.RLock()
 MAX_HISTORY = 6
 MAX_HISTORY_LEN = 300
+MAX_BODY = 64 * 1024
+READ_TIMEOUT = 10
 
 
 def clean_history(items):
@@ -301,6 +305,33 @@ def cli_present(cmd):
     return hit
 
 
+def _mcp_plugin(name, cfg, evidence):
+    """MCP 服务统一成插件行，避免 TOML/JSON 两条读取路径各拼一份。"""
+    cmd = ""
+    if isinstance(cfg, dict):
+        cmd = cfg.get("command") or cfg.get("url") or ""
+    desc = "MCP 服务" + ((" · " + os.path.basename(str(cmd).strip('"'))) if cmd else "")
+    return {"name": name, "desc": desc, "status": "已配置 · MCP 服务",
+            "kind": "ok", "evidence": evidence}
+
+
+def _dedup_plugins(items):
+    """同名且同 command/url 的服务只保留一条，把多个配置来源合到 evidence。"""
+    seen = {}
+    for item in items:
+        key = ((item.get("name") or "").casefold(),
+               (item.get("desc") or "").casefold())
+        if key not in seen:
+            seen[key] = dict(item)
+            continue
+        old = seen[key]
+        evidence = old.get("evidence") or ""
+        new = item.get("evidence") or ""
+        if new and new not in evidence.split(" / "):
+            old["evidence"] = (evidence + " / " + new).strip(" /")
+    return list(seen.values())
+
+
 def mcp_from_toml(path):
     try:
         import tomllib
@@ -312,16 +343,7 @@ def mcp_from_toml(path):
     except Exception:
         return []
     servers = data.get("mcp_servers") or {}
-    out = []
-    for name, cfg in servers.items():
-        cmd = ""
-        if isinstance(cfg, dict):
-            cmd = cfg.get("command") or cfg.get("url") or ""
-        out.append({
-            "name": name, "desc": "MCP 服务" + ((" · " + os.path.basename(str(cmd).strip('"'))) if cmd else ""),
-            "status": "已配置 · MCP 服务", "kind": "ok", "evidence": "config.toml",
-        })
-    return out
+    return [_mcp_plugin(name, cfg, "config.toml") for name, cfg in servers.items()]
 
 
 def mcp_from_json(paths):
@@ -335,14 +357,7 @@ def mcp_from_json(paths):
             continue
         servers = data.get("mcpServers") or {}
         if isinstance(servers, dict):
-            for name, cfg in servers.items():
-                cmd = ""
-                if isinstance(cfg, dict):
-                    cmd = cfg.get("command") or cfg.get("url") or ""
-                out.append({
-                    "name": name, "desc": "MCP 服务" + ((" · " + os.path.basename(str(cmd).strip('"'))) if cmd else ""),
-                    "status": "已配置 · MCP 服务", "kind": "ok", "evidence": p.name,
-                })
+            out.extend(_mcp_plugin(name, cfg, p.name) for name, cfg in servers.items())
     return out
 
 
@@ -459,7 +474,7 @@ def scan_all():
                 got += mcp_from_json(sw["mcp_json"])
             if sw.get("plugins_dir"):
                 got += local_plugins(sw["plugins_dir"])
-            entry["plugins"] = got
+            entry["plugins"] = _dedup_plugins(got)
 
         if total or entry["plugins"]:
             hosts.append(entry)
@@ -555,25 +570,31 @@ def score_one(ql, qset, sk):
 
 
 def build_skill_prompt(name, brief, action, q, hits):
-    lines = [action]
+    """把单条结果拼成可直接粘给 AI 的指令块：动作、定位、重点、要求、验收。"""
+    lines = ["**%s**" % name, "", action, ""]
     if brief and re.search(r"[\u4e00-\u9fff]", brief):
-        lines.append("角色定位：" + clip(brief, 120))
+        lines.append("- 角色定位：" + clip(brief, 120))
     if hits:
-        lines.append("本次重点：" + "、".join(hits[:4]))
-    lines.append("执行要求：先确认目标和约束，直接动手，不要只给建议；交付可运行或可复制的结果。")
-    lines.append("完成后说明改了什么，并附一次验证结果。")
+        lines.append("- 本次重点：" + "、".join(hits[:4]))
+    lines.append("")
+    lines.append("执行要求：")
+    lines.append("1. 先确认目标和约束，直接动手，不要只给建议。")
+    lines.append("2. 交付可运行或可复制的结果，能跑通的别给伪代码。")
+    lines.append("3. 完成后说明改了什么，并附一次真实验证结果。")
     return "\n".join(lines)
 
 
 def build_plugin_prompt(p, q, hits, host):
-    lines = ["插件：%s（%s）" % (p["name"], p["status"])]
+    """插件结果：说明它是什么、归属哪个软件、怎么用最短路径接进来。"""
+    lines = ["**插件：%s**（%s · %s）" % (p["name"], p["status"], host), ""]
     if p.get("desc"):
-        lines.append("用途：" + clip(p["desc"], 120))
-    lines.append("归属：" + host)
-    lines.append("用户需求：" + q)
+        lines.append("- 用途：" + clip(p["desc"], 120))
     if hits:
-        lines.append("本次重点：" + "、".join(hits[:4]))
-    lines.append("请判断是否需要这个插件；需要的话给出最短接入/调用步骤，列出要确认的权限、参数和预期结果。")
+        lines.append("- 命中信号：" + "、".join(hits[:4]))
+    lines.append("")
+    lines.append("用户需求：" + q)
+    lines.append("")
+    lines.append("请先判断是否需要这个插件；需要的话给出最短接入/调用步骤，并列出要确认的权限、关键参数和预期结果；不需要就直接说明原因。")
     return "\n".join(lines)
 
 
@@ -651,6 +672,31 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
+    def _api_authorized(self):
+        """只接受本机页面带令牌的 API 请求，挡住跨站页面和 DNS rebinding。"""
+        token = self.headers.get("X-TianShu-Token") or ""
+        expected = getattr(self.server, "tm_token", "")
+        if not expected or not hmac.compare_digest(token, expected):
+            return False
+        host = (self.headers.get("Host") or "").strip().lower()
+        allowed = getattr(self.server, "tm_hosts", set())
+        if host not in allowed:
+            return False
+        origin = (self.headers.get("Origin") or "").strip()
+        referer = (self.headers.get("Referer") or "").strip()
+        source = origin or referer
+        if source:
+            try:
+                parsed = urllib.parse.urlparse(source)
+            except Exception:
+                return False
+            if parsed.scheme not in ("http", "https") or parsed.netloc.lower() not in allowed:
+                return False
+        return True
+
+    def _page(self):
+        return PAGE.replace("__TM_TOKEN__", getattr(self.server, "tm_token", ""))
+
     def _send(self, code, body, ctype="application/json; charset=utf-8"):
         if isinstance(body, (dict, list)):
             body = json.dumps(body, ensure_ascii=False, separators=(",", ":"))
@@ -670,7 +716,9 @@ class Handler(BaseHTTPRequestHandler):
                 k, v = pair.split("=", 1)
                 qs[k] = urllib.parse.unquote_plus(v)
         if path in ("/", "/index.html"):
-            self._send(200, PAGE, "text/html; charset=utf-8")
+            self._send(200, self._page(), "text/html; charset=utf-8")
+        elif path.startswith("/api/") and not self._api_authorized():
+            self._send(403, {"ok": False, "error": "请求来源未授权，请从应用窗口操作"})
         elif path == "/api/state":
             self._send(200, state_json())
         elif path == "/api/prefs":
@@ -730,11 +778,32 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?")[0]
+        if not self._api_authorized():
+            self._send(403, {"ok": False, "error": "请求来源未授权，请从应用窗口操作"})
+            return
         try:
+            self.connection.settimeout(READ_TIMEOUT)
             length = int(self.headers.get("Content-Length") or 0)
-            payload = json.loads(self.rfile.read(length) or b"{}")
+            if length < 0 or length > MAX_BODY:
+                # 只吞掉有上限的一小段，避免客户端还在写就 reset 掉响应。
+                if length > 0:
+                    try:
+                        self.rfile.read(min(length, MAX_BODY + 1))
+                    except Exception:
+                        pass
+                self.close_connection = True
+                self._send(413, {"ok": False, "error": "请求体过大"})
+                return
+            raw = self.rfile.read(length) if length else b"{}"
+            if len(raw) != max(length, 2):
+                raise ValueError("请求体不完整")
+            payload = json.loads(raw)
+            if not isinstance(payload, dict):
+                raise ValueError("请求体必须是 JSON 对象")
         except Exception:
-            payload = {}
+            self.close_connection = True
+            self._send(400, {"ok": False, "error": "请求格式不正确"})
+            return
 
         if path == "/api/match":
             try:
@@ -806,6 +875,8 @@ def start_server():
     httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     httpd.daemon_threads = True
     port = httpd.server_address[1]
+    httpd.tm_token = secrets.token_urlsafe(32)
+    httpd.tm_hosts = {"127.0.0.1:%d" % port, "localhost:%d" % port}
     threading.Thread(target=httpd.serve_forever, daemon=True).start()
     return httpd, port
 
@@ -955,12 +1026,37 @@ def open_window(url):
 
     chrome = find_chrome()
     if chrome:
+        import shutil
         import subprocess
-        subprocess.Popen([chrome, "--app=" + url, "--window-size=1180,860",
-                          "--disable-extensions", "--no-first-run"])
-        return "chrome-app"
+        import tempfile
 
-    webbrowser.open(url)
+        profile = tempfile.mkdtemp(prefix="tianshu-chrome-")
+        try:
+            proc = subprocess.Popen([
+                chrome, "--app=" + url, "--window-size=1180,860",
+                "--user-data-dir=" + profile, "--disable-extensions",
+                "--disable-background-mode", "--no-first-run",
+                "--no-default-browser-check",
+            ])
+        except Exception:
+            shutil.rmtree(profile, ignore_errors=True)
+            log("Chrome 启动失败，回退默认浏览器\n" + traceback.format_exc())
+        else:
+            try:
+                # --app 进程退出前必须保持 HTTP 服务存活，否则页面拿不到数据。
+                proc.wait()
+            finally:
+                shutil.rmtree(profile, ignore_errors=True)
+            return "chrome-app"
+
+    if webbrowser.open(url):
+        # 默认浏览器拿不到进程句柄，只能让服务常驻到用户结束进程。
+        log("已用默认浏览器打开；页面依赖本地服务，关闭应用请结束本进程")
+        try:
+            while True:
+                time.sleep(1)
+        except KeyboardInterrupt:
+            pass
     return "browser"
 
 

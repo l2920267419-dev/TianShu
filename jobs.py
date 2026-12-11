@@ -65,12 +65,28 @@ class JobManager:
         self._recover()
 
     # ------------------------------------------------------------ 持久化
+    def _quarantine_jobs(self):
+        """任务文件损坏时保留现场，别用空列表把它静默覆盖掉。"""
+        try:
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            broken = JOBS_FILE.with_name(JOBS_FILE.name + ".broken-" + stamp)
+            os.replace(JOBS_FILE, broken)
+            self.log("安装任务记录损坏，已隔离到 %s" % broken)
+        except Exception:
+            self.log("安装任务记录损坏且无法隔离:\n" + traceback.format_exc())
+
     def _load(self):
         try:
             raw = json.loads(JOBS_FILE.read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            return
         except Exception:
+            self.log("安装任务记录读取失败:\n" + traceback.format_exc())
+            self._quarantine_jobs()
             return
         if not isinstance(raw, list):
+            self.log("安装任务记录格式不对，已忽略并隔离")
+            self._quarantine_jobs()
             return
         for item in raw[-80:]:
             if not isinstance(item, dict) or not item.get("id"):
@@ -216,6 +232,29 @@ class JobManager:
                 self._save_locked()
         return new_id
 
+    def _remove_cache(self, cache):
+        """只删本应用的缓存目录，避免误删外部路径。"""
+        try:
+            path = Path(cache or "")
+            if path.is_dir() and CACHE_ROOT in path.resolve().parents:
+                shutil.rmtree(path, ignore_errors=True)
+        except Exception:
+            pass
+
+    def _mark_failed(self, job_id, error, detail):
+        with self.lock:
+            job = self.jobs.get(job_id)
+            if not job:
+                return
+            ctx = {"stage": job.get("stage"), "repo": job.get("repo"),
+                   "path": job.get("path"), "target": job.get("target")}
+            job.update(status="failed", stage="failed", ok=False,
+                       error=error,
+                       error_detail="context=%s\n%s" % (
+                           json.dumps(ctx, ensure_ascii=False), detail),
+                       recoverable=True, finished=_now(), updated=_now())
+            self._save_locked()
+
     def cleanup(self, job_id):
         with self.lock:
             job = self.jobs.get(job_id or "")
@@ -223,12 +262,7 @@ class JobManager:
                 raise store.StoreError("任务不存在")
             if job.get("status") in ACTIVE:
                 raise store.StoreError("任务还在跑，先取消")
-            cache = Path(job.get("cache") or "")
-            try:
-                if cache and cache.is_dir() and CACHE_ROOT in cache.resolve().parents:
-                    shutil.rmtree(cache, ignore_errors=True)
-            except Exception:
-                pass
+            self._remove_cache(job.get("cache"))
             job.update(status="cleaned", stage="cleaned", error=None,
                        error_detail=None, recoverable=False, updated=_now(),
                        cleaned_at=_now())
@@ -272,9 +306,7 @@ class JobManager:
                                state=state, finished=_now(), updated=_now(),
                                error=None, error_detail=None, recoverable=False)
                     self._save_locked()
-            cache_path = Path(cache)
-            if cache_path.is_dir() and CACHE_ROOT in cache_path.resolve().parents:
-                shutil.rmtree(cache_path, ignore_errors=True)
+            self._remove_cache(cache)
         except store.InstallCancelled:
             with self.lock:
                 job = self.jobs.get(job_id)
@@ -284,30 +316,9 @@ class JobManager:
                                finished=_now(), updated=_now())
                     self._save_locked()
         except store.StoreError as e:
-            with self.lock:
-                job = self.jobs.get(job_id)
-                if job:
-                    ctx = {"stage": job.get("stage"), "repo": job.get("repo"),
-                           "path": job.get("path"), "target": job.get("target")}
-                    job.update(status="failed", stage="failed", ok=False,
-                               error=str(e),
-                               error_detail="context=%s\n%s" % (
-                                   json.dumps(ctx, ensure_ascii=False),
-                                   traceback.format_exc()),
-                               recoverable=True, finished=_now(), updated=_now())
-                    self._save_locked()
+            self._mark_failed(job_id, str(e), traceback.format_exc())
             self.log("安装失败 [%s]: %s" % (job_id, e))
         except Exception:
             detail = traceback.format_exc()
-            with self.lock:
-                job = self.jobs.get(job_id)
-                if job:
-                    ctx = {"stage": job.get("stage"), "repo": job.get("repo"),
-                           "path": job.get("path"), "target": job.get("target")}
-                    job.update(status="failed", stage="failed", ok=False,
-                               error="安装失败",
-                               error_detail="context=%s\n%s" % (
-                                   json.dumps(ctx, ensure_ascii=False), detail),
-                               recoverable=True, finished=_now(), updated=_now())
-                    self._save_locked()
+            self._mark_failed(job_id, "安装失败", detail)
             self.log("安装异常 [%s]:\n%s" % (job_id, detail))

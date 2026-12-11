@@ -1,4 +1,5 @@
 @echo off
+chcp 936 >nul
 cd /d "%~dp0"
 title МмКа
 if exist "МмКа.exe" (

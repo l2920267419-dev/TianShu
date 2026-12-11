@@ -6,6 +6,7 @@ HTML = r"""<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
+<meta name="tm-token" content="__TM_TOKEN__">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0c0e'/%3E%3Cpath d='M16 4l3.4 8.6L28 16l-8.6 3.4L16 28l-3.4-8.6L4 16l8.6-3.4z' fill='%23d6ae72'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%230b0c0e'/%3E%3C/svg%3E">
 <title>天枢</title>
 <style>__CSS__</style>
@@ -151,6 +152,25 @@ HTML = r"""<!DOCTYPE html>
 </div>
 <div class="win-frame" aria-hidden="true"></div>
 
+<script>
+(function(){
+  var meta = document.querySelector('meta[name="tm-token"]');
+  var token = meta ? meta.content : "";
+  var originalFetch = window.fetch.bind(window);
+  window.fetch = function(input, init){
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var path = url.split("?")[0];
+    if(path !== "/api" && path.indexOf("/api/") !== 0 && path.indexOf(location.origin + "/api/") !== 0){
+      return originalFetch(input, init);
+    }
+    init = init || {};
+    var headers = new Headers(init.headers || {});
+    headers.set("X-TianShu-Token", token);
+    init.headers = headers;
+    return originalFetch(input, init);
+  };
+})();
+</script>
 <script>__JS__</script>
 </body>
 </html>
